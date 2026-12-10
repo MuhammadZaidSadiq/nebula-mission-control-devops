@@ -16,7 +16,9 @@ SCREENSHOT = os.environ.get("SELENIUM_SCREENSHOT", "selenium-nebula.png")
 
 def delete_mission_by_name(name):
     with urllib.request.urlopen(f"{BASE_URL}/api/missions", timeout=10) as response:
-        missions = json.load(response)
+        payload = json.load(response)
+
+    missions = payload.get("missions", []) if isinstance(payload, dict) else payload
 
     for mission in missions:
         if mission.get("name") == name:
