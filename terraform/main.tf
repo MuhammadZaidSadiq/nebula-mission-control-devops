@@ -11,13 +11,6 @@ terraform {
 
 provider "aws" {
   region = var.aws_region
-
-  default_tags {
-    tags = {
-      Project   = "Nebula Mission Control"
-      ManagedBy = "Terraform"
-    }
-  }
 }
 
 variable "aws_region" {
