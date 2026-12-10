@@ -66,7 +66,8 @@ resource "aws_ecr_repository" "frontend" {
 }
 
 resource "aws_iam_role" "nebula_ec2_ecr" {
-  name = var.iam_role_name
+  name        = var.iam_role_name
+  description = "Allows EC2 instances to call AWS services on your behalf."
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
