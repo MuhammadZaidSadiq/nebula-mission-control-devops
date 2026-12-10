@@ -1,0 +1,99 @@
+---
+- name: Configure Nebula Mission Control DevOps server
+  hosts: nebula
+  become: true
+
+  vars:
+    nebula_app_url: http://127.0.0.1/api/health
+    nebula_kubernetes_url: http://127.0.0.1:30080/api/health
+
+  tasks:
+    - name: Update APT cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install base packages
+      ansible.builtin.apt:
+        name:
+          - git
+          - curl
+          - unzip
+          - ca-certificates
+        state: present
+
+    - name: Ensure Docker service is running and enabled
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Ensure Jenkins service is running and enabled
+      ansible.builtin.service:
+        name: jenkins
+        state: started
+        enabled: true
+
+    - name: Ensure ubuntu user belongs to docker group
+      ansible.builtin.user:
+        name: ubuntu
+        groups: docker
+        append: true
+
+    - name: Ensure jenkins user belongs to docker group
+      ansible.builtin.user:
+        name: jenkins
+        groups: docker
+        append: true
+
+    - name: Create Nebula operations directory
+      ansible.builtin.file:
+        path: /opt/nebula
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: "0755"
+
+    - name: Verify Docker Compose application health
+      ansible.builtin.uri:
+        url: "{{ nebula_app_url }}"
+        method: GET
+        return_content: true
+        status_code: 200
+      register: nebula_health
+      changed_when: false
+
+    - name: Assert Docker Compose application is healthy
+      ansible.builtin.assert:
+        that:
+          - nebula_health.json.status == "healthy"
+          - nebula_health.json.database == "connected"
+        success_msg: "Nebula Docker Compose application is healthy."
+        fail_msg: "Nebula Docker Compose application health check failed."
+
+    - name: Verify Kubernetes application health
+      ansible.builtin.uri:
+        url: "{{ nebula_kubernetes_url }}"
+        method: GET
+        return_content: true
+        status_code: 200
+      register: nebula_kubernetes_health
+      changed_when: false
+
+    - name: Assert Kubernetes application is healthy
+      ansible.builtin.assert:
+        that:
+          - nebula_kubernetes_health.json.status == "healthy"
+          - nebula_kubernetes_health.json.database == "connected"
+        success_msg: "Nebula Kubernetes application is healthy."
+        fail_msg: "Nebula Kubernetes application health check failed."
+
+    - name: Show Kubernetes nodes
+      ansible.builtin.command: kubectl get nodes
+      become: false
+      register: kubernetes_nodes
+      changed_when: false
+
+    - name: Display Kubernetes nodes
+      ansible.builtin.debug:
+        var: kubernetes_nodes.stdout_lines
