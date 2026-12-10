@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nebula Mission Control — a three-tier deep-space operations platform.">
+  <title>Nebula Mission Control</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Nebula Mission Control home">
+      <span class="brand-orbit"><span></span></span>
+      <span>
+        <strong>NEBULA</strong>
+        <small>MISSION CONTROL</small>
+      </span>
+    </a>
+    <div class="system-status">
+      <span id="statusDot" class="status-dot"></span>
+      <span id="systemStatus">Connecting to backend…</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">DEEP-SPACE OPERATIONS PLATFORM</p>
+        <h1>Command every mission<br><span>beyond the horizon.</span></h1>
+        <p class="hero-text">
+          Plan spacecraft missions, monitor progress, track signal strength and
+          coordinate commanders from one live operations board.
+        </p>
+        <div class="tier-strip" aria-label="Application architecture">
+          <span><b>Tier 1</b> Nginx Frontend</span>
+          <i>→</i>
+          <span><b>Tier 2</b> Flask API</span>
+          <i>→</i>
+          <span><b>Tier 3</b> MySQL Database</span>
+        </div>
+      </div>
+
+      <div class="orbit-visual" aria-hidden="true">
+        <div class="planet"></div>
+        <div class="orbit orbit-one"><span class="satellite"></span></div>
+        <div class="orbit orbit-two"><span class="probe"></span></div>
+        <div class="telemetry-card">
+          <small>LIVE TELEMETRY</small>
+          <strong id="telemetrySignal">--%</strong>
+          <span>Average mission signal</span>
+          <div class="signal-bars"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Mission statistics">
+      <article><small>TOTAL MISSIONS</small><strong id="totalMissions">--</strong><span>Tracked operations</span></article>
+      <article><small>ACTIVE</small><strong id="activeMissions">--</strong><span>Currently underway</span></article>
+      <article><small>COMPLETED</small><strong id="completedMissions">--</strong><span>Objectives achieved</span></article>
+      <article><small>CRITICAL</small><strong id="criticalMissions">--</strong><span>Priority attention</span></article>
+      <article><small>AVG. PROGRESS</small><strong id="averageProgress">--</strong><span>Across all missions</span></article>
+    </section>
+
+    <section class="workspace">
+      <form id="missionForm" class="panel launch-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">NEW OPERATION</p>
+            <h2>Launch a mission</h2>
+          </div>
+          <span class="panel-icon">✦</span>
+        </div>
+
+        <label>
+          Mission name
+          <input id="missionName" name="name" maxlength="120" placeholder="e.g. Scarlet Comet" required>
+        </label>
+        <div class="two-columns">
+          <label>
+            Spacecraft
+            <input id="spacecraft" name="spacecraft" maxlength="120" placeholder="NSV Comet" required>
+          </label>
+          <label>
+            Destination
+            <select id="destination" name="destination" required>
+              <option>Low Earth Orbit</option>
+              <option>Moon</option>
+              <option selected>Mars</option>
+              <option>Europa</option>
+              <option>Titan</option>
+              <option>Deep Space</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Mission commander
+          <input id="commander" name="commander" maxlength="120" placeholder="Commander…" required>
+        </label>
+        <label>
+          Mission objective
+          <textarea id="objective" name="objective" maxlength="500" rows="3"
+            placeholder="What must this mission achieve?" required></textarea>
+        </label>
+        <div class="two-columns">
+          <label>
+            Priority
+            <select id="priority" name="priority">
+              <option>Low</option>
+              <option selected>Medium</option>
+              <option>High</option>
+              <option>Critical</option>
+            </select>
+          </label>
+          <label>
+            Launch date
+            <input id="launchDate" name="launch_date" type="date">
+          </label>
+        </div>
+        <button id="launchMission" class="primary-button" type="submit">
+          <span>Launch mission</span><span>↗</span>
+        </button>
+        <p class="form-note">The mission is saved through the Flask API into MySQL.</p>
+      </form>
+
+      <section class="panel board-panel">
+        <div class="panel-heading board-heading">
+          <div>
+            <p class="eyebrow">OPERATIONS BOARD</p>
+            <h2>Active mission fleet</h2>
+          </div>
+          <button id="refreshMissions" class="ghost-button" type="button">↻ Refresh</button>
+        </div>
+
+        <div class="filters">
+          <input id="searchMissions" type="search" placeholder="Search mission, spacecraft, commander…">
+          <select id="statusFilter" aria-label="Filter by status">
+            <option>All</option>
+            <option>Planning</option>
+            <option>In Transit</option>
+            <option>Orbiting</option>
+            <option>Delayed</option>
+            <option>Completed</option>
+          </select>
+        </div>
+
+        <div id="missionGrid" class="mission-grid" aria-live="polite"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <span>◌</span>
+          <h3>No missions found</h3>
+          <p>Adjust the filters or launch a new operation.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <span>NEBULA MISSION CONTROL</span>
+    <span>Frontend → Backend API → Database</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
