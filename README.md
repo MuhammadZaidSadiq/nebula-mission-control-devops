@@ -140,6 +140,7 @@ use MySQL.
 
 ```text
 Nebula-Mission-Control/
+├── .github/workflows/ci.yml
 ├── frontend/
 │   ├── Dockerfile
 │   ├── nginx.conf
@@ -150,11 +151,24 @@ Nebula-Mission-Control/
 │   ├── Dockerfile
 │   ├── app.py
 │   ├── requirements.txt
-│   └── tests/
-│       └── test_app.py
-├── database/
-│   └── init.sql
+│   └── tests/test_app.py
+├── database/init.sql
+├── k8s/nebula.yaml
+├── ansible/
+│   ├── inventory.ini
+│   └── playbook.yml
+├── terraform/main.tf
+├── selenium/
+│   ├── requirements.txt
+│   └── test_nebula.py
+├── monitoring/
+│   ├── docker-compose.yml
+│   ├── prometheus.yml
+│   └── grafana/
+├── security/docker-compose.sonarqube.yml
 ├── docker-compose.yml
+├── Jenkinsfile
+├── sonar-project.properties
 ├── run_local.py
 ├── requirements-local.txt
 ├── .env.example
@@ -162,18 +176,58 @@ Nebula-Mission-Control/
 └── README.md
 ```
 
-## DevOps roadmap
+## DevOps implementation completed
 
 - [x] Three-tier application
-- [ ] GitHub repository
-- [ ] Docker images pushed to Amazon ECR
-- [ ] Jenkins CI/CD pipeline
-- [ ] GitHub Actions workflow
-- [ ] SonarQube code analysis
-- [ ] Trivy image scanning
-- [ ] Selenium browser test
-- [ ] Kubernetes single-node deployment
-- [ ] Kubernetes multi-node deployment
-- [ ] Ansible configuration automation
-- [ ] Terraform infrastructure automation
-- [ ] Prometheus and Grafana monitoring
+- [x] Git and GitHub repository
+- [x] Docker Compose deployment on Amazon EC2
+- [x] Docker images pushed to private Amazon ECR repositories
+- [x] Jenkins CI/CD pipeline with GitHub webhook configuration
+- [x] GitHub Actions CI workflow
+- [x] Kubernetes single-node deployment with Minikube
+- [x] Kubernetes multi-node deployment with a worker node
+- [x] Ansible configuration automation with idempotency verification
+- [x] Terraform infrastructure import, state, outputs and no-drift plan
+- [x] Selenium end-to-end tests for Compose and Kubernetes deployments
+- [x] Prometheus, Node Exporter and Grafana monitoring
+- [x] SonarQube code analysis
+- [x] Trivy image, filesystem and configuration scanning
+
+## Service endpoints
+
+Replace `<EC2_PUBLIC_IP>` with the current public IPv4 address of the EC2
+instance.
+
+| Service | Endpoint |
+|---|---|
+| Nebula Docker Compose | `http://<EC2_PUBLIC_IP>` |
+| Nebula Kubernetes | `http://<EC2_PUBLIC_IP>:30080` |
+| Jenkins | `http://<EC2_PUBLIC_IP>:8080` |
+| Grafana | `http://<EC2_PUBLIC_IP>:3000` |
+| Prometheus | `http://<EC2_PUBLIC_IP>:9090` |
+| SonarQube | `http://<EC2_PUBLIC_IP>:9000` |
+
+## Security scan summary
+
+SonarQube analysis completed successfully for the Nebula project.
+
+Trivy generated four reports:
+
+- Backend image: 56 HIGH, 0 CRITICAL
+- Frontend image: 75 HIGH, 3 CRITICAL
+- Repository filesystem: vulnerability and secret scan completed
+- Configuration scan: Docker, Kubernetes and Terraform findings reported
+
+The main remediation items are updating base images, running containers as
+non-root where supported, adding Kubernetes security contexts, enabling ECR
+scan-on-push, and reviewing mutable ECR tags. Reports are generated under
+`security/reports/` on the EC2 instance and are not committed by default.
+
+## Operational notes
+
+- Keep `.env`, `monitoring/.env`, `security/.env`, Terraform state, Jenkins
+  credentials, Sonar tokens and EC2 key files private.
+- MySQL port `3306` is not exposed publicly.
+- Stop the EC2 instance when it is not being used to control cost. The public
+  IP may change after a stop/start unless an Elastic IP is attached; update
+  the Jenkins webhook and service URLs if it changes.
