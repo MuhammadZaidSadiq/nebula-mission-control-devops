@@ -45,7 +45,7 @@ def test_create_update_and_delete_mission():
     client = make_client()
 
     created = client.post("/api/missions", json=mission_payload())
-    assert created.status_code == 200
+    assert created.status_code == 201
     mission = created.get_json()["mission"]
     assert mission["name"] == "Scarlet Comet"
     assert mission["signal_strength"] > 0
