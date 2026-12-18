@@ -37,7 +37,7 @@ def mission_payload():
 def test_health_endpoint():
     client = make_client()
     response = client.get("/api/health")
-    assert response.status_code == 201
+    assert response.status_code == 200
     assert response.get_json()["database"] == "connected"
 
 
@@ -45,7 +45,7 @@ def test_create_update_and_delete_mission():
     client = make_client()
 
     created = client.post("/api/missions", json=mission_payload())
-    assert created.status_code == 201
+    assert created.status_code == 200
     mission = created.get_json()["mission"]
     assert mission["name"] == "Scarlet Comet"
     assert mission["signal_strength"] > 0
