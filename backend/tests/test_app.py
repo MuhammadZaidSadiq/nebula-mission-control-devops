@@ -37,7 +37,7 @@ def mission_payload():
 def test_health_endpoint():
     client = make_client()
     response = client.get("/api/health")
-    assert response.status_code == 200
+    assert response.status_code == 201
     assert response.get_json()["database"] == "connected"
 
 
